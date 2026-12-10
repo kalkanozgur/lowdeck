@@ -2,6 +2,8 @@
 Format: Keep a Changelog. Sürümleme: SemVer (`CLAUDE.md` > Sürümleme ve commit).
 
 ## [Unreleased]
+### Değişti
+- Telefon: Control (ana) ekranı yeniden düzenlendi. Ses ve medya sütunları eşit genişlikte, düğme satırları aynı hizada ve ekran yüksekliğini dolduruyor (76–112 px). "Lock keys" solda, güç düğmeleri (Sleep / Shut down / Restart) sağda ayrı bir alt şeritte; geri sayımda "Cancel" aynı yerde. Cihaz adı ve medya uygulaması başlık satırına taşındı
 
 ## [1.2.0] - 2026-11-27
 Telefondan PC uyku / kapat / yeniden başlat. **LowMonitor v1.4.0 gerekir** (eski LM'de güç düğmesine basınca bağlantı düşer). Protokol sürümü 4 (ek varyant).

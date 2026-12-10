@@ -501,82 +501,115 @@ export component MainWindow inherits Window {
                 }
             }
 
-            // --- Kontrol: ses | medya + kilit ---
-            if root.tab == 0: HorizontalLayout {
-                spacing: 16px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 8px;
-                    alignment: start;
-                    HorizontalLayout {
-                        spacing: 8px;
-                        Text { text: "VOLUME"; color: Theme.dim; font-size: 13px; }
-                        Text { text: root.device; color: Theme.dim; font-size: 13px; overflow: elide; horizontal-stretch: 1; }
-                    }
-                    Text {
-                        text: root.muted ? "MUTED" : round(root.volume) + "%";
-                        color: root.muted ? Theme.warn : Theme.text;
-                        font-size: 44px;
-                        horizontal-alignment: center;
-                    }
-                    Slider {
-                        minimum: 0;
-                        maximum: 100;
-                        value <=> root.volume;
-                        enabled: root.connected;
-                        changed(v) => { Activity.poke(); root.volume-changed(v); }
-                    }
-                    HorizontalLayout {
-                        spacing: 12px;
-                        DeckButton { label: "−"; font-size: 32px; min-height: 72px; enabled: root.connected; clicked => { root.volume-step(-2); } }
-                        DeckButton {
-                            icon: root.muted ? Icons.volume-off : Icons.volume;
-                            min-height: 72px;
-                            active: root.muted;
-                            enabled: root.connected;
-                            clicked => { root.toggle-mute(); }
+            // --- Kontrol: ses | medya (düğme satırları alta hizalı) + alt şerit: kilit | güç ---
+            if root.tab == 0: VerticalLayout {
+                vertical-stretch: 1;
+                spacing: 10px;
+                HorizontalLayout {
+                    vertical-stretch: 1;
+                    spacing: 16px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        min-width: 0px; // eşit sütun: içerik uzunluğu genişliği kaydırmasın
+                        preferred-width: 0px;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: "VOLUME"; color: Theme.dim; font-size: 13px; }
+                            Text { text: root.device; color: Theme.dim; font-size: 13px; overflow: elide; horizontal-stretch: 1; horizontal-alignment: right; }
                         }
-                        DeckButton { label: "+"; font-size: 32px; min-height: 72px; enabled: root.connected; clicked => { root.volume-step(2); } }
+                        Text {
+                            text: root.muted ? "MUTED" : round(root.volume) + "%";
+                            color: root.muted ? Theme.warn : Theme.text;
+                            font-size: 40px;
+                            horizontal-alignment: center;
+                        }
+                        Slider {
+                            minimum: 0;
+                            maximum: 100;
+                            value <=> root.volume;
+                            enabled: root.connected;
+                            changed(v) => { Activity.poke(); root.volume-changed(v); }
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                        HorizontalLayout {
+                            vertical-stretch: 2;
+                            spacing: 10px;
+                            DeckButton { label: "−"; font-size: 32px; min-height: 76px; max-height: 112px; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; enabled: root.connected; clicked => { root.volume-step(-2); } }
+                            DeckButton {
+                                icon: root.muted ? Icons.volume-off : Icons.volume;
+                                min-height: 76px;
+                                max-height: 112px;
+                                min-width: 0px; preferred-width: 0px; horizontal-stretch: 1;
+                                active: root.muted;
+                                enabled: root.connected;
+                                clicked => { root.toggle-mute(); }
+                            }
+                            DeckButton { label: "+"; font-size: 32px; min-height: 76px; max-height: 112px; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; enabled: root.connected; clicked => { root.volume-step(2); } }
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        min-width: 0px; // eşit sütun: içerik uzunluğu genişliği kaydırmasın
+                        preferred-width: 0px;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: "MEDIA"; color: Theme.dim; font-size: 13px; }
+                            Text { text: root.has-session ? root.media-app : ""; color: Theme.dim; font-size: 13px; overflow: elide; horizontal-stretch: 1; horizontal-alignment: right; }
+                        }
+                        Text {
+                            text: root.has-session ? root.track-title : "No player";
+                            color: root.has-session ? Theme.text : Theme.dim;
+                            font-size: 22px;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: root.has-session ? root.track-artist : "";
+                            color: Theme.dim;
+                            font-size: 15px;
+                            overflow: elide;
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                        HorizontalLayout {
+                            vertical-stretch: 2;
+                            spacing: 10px;
+                            DeckButton { icon: Icons.prev; min-height: 76px; max-height: 112px; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; enabled: root.connected; clicked => { root.media(0); } }
+                            DeckButton {
+                                icon: root.playing ? Icons.pause : Icons.play;
+                                icon-size: 40px;
+                                min-height: 76px;
+                                max-height: 112px;
+                                min-width: 0px; preferred-width: 0px; horizontal-stretch: 1;
+                                active: root.playing;
+                                enabled: root.connected;
+                                clicked => { root.media(1); }
+                            }
+                            DeckButton { icon: Icons.next; min-height: 76px; max-height: 112px; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; enabled: root.connected; clicked => { root.media(2); } }
+                        }
                     }
                 }
-                VerticalLayout {
-                    horizontal-stretch: 1;
+                // Alt şerit: kilit solda; güç sağda, küçük (ADR-0012: ilk dokunuş "Confirm", ikinci gönderir)
+                HorizontalLayout {
                     spacing: 8px;
-                    alignment: start;
-                    Text { text: "MEDIA"; color: Theme.dim; font-size: 13px; }
+                    height: 44px;
+                    DeckButton { label: "Lock keys"; font-size: 15px; min-height: 44px; width: 128px; enabled: root.connected; clicked => { root.power-armed = -1; root.lock(); } }
                     Text {
-                        text: root.has-session ? root.track-title : "No player";
-                        color: Theme.text;
-                        font-size: 20px;
+                        horizontal-stretch: 1;
+                        text: root.power-msg;
+                        color: root.power-pending ? Theme.warn : Theme.dim;
+                        font-size: 13px;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
                         overflow: elide;
                     }
-                    Text {
-                        text: root.has-session ? root.track-artist + "  ·  " + root.media-app : "";
-                        color: Theme.dim;
-                        font-size: 14px;
-                        overflow: elide;
-                    }
-                    HorizontalLayout {
-                        spacing: 12px;
-                        DeckButton { icon: Icons.prev; min-height: 80px; enabled: root.connected; clicked => { root.media(0); } }
-                        DeckButton {
-                            icon: root.playing ? Icons.pause : Icons.play;
-                            icon-size: 40px;
-                            min-height: 80px;
-                            active: root.playing;
-                            enabled: root.connected;
-                            clicked => { root.media(1); }
-                        }
-                        DeckButton { icon: Icons.next; min-height: 80px; enabled: root.connected; clicked => { root.media(2); } }
-                    }
-                    // PC tuş kilidi (açma PC'de kodla) + güç (ADR-0012): ilk dokunuş "Confirm", ikinci gönderir
                     if !root.power-pending: HorizontalLayout {
                         spacing: 8px;
-                        DeckButton { label: "Lock keys"; font-size: 16px; min-height: 52px; enabled: root.connected; clicked => { root.power-armed = -1; root.lock(); } }
                         for b[i] in ["Sleep", "Shut down", "Restart"]: DeckButton {
                             label: root.power-armed == i ? "Confirm" : b;
-                            font-size: 16px;
-                            min-height: 52px;
+                            font-size: 14px;
+                            min-height: 44px;
+                            width: 104px;
                             active: root.power-armed == i;
                             enabled: root.connected;
                             clicked => {
@@ -589,12 +622,7 @@ export component MainWindow inherits Window {
                             }
                         }
                     }
-                    if root.power-pending: HorizontalLayout {
-                        spacing: 12px;
-                        DeckButton { label: "Cancel"; font-size: 16px; min-height: 52px; active: true; enabled: root.connected; clicked => { root.power(3); } }
-                        Text { text: root.power-msg; color: Theme.warn; font-size: 14px; vertical-alignment: center; wrap: word-wrap; }
-                    }
-                    if !root.power-pending && root.power-msg != "": Text { text: root.power-msg; color: Theme.dim; font-size: 13px; overflow: elide; }
+                    if root.power-pending: DeckButton { label: "Cancel"; font-size: 15px; min-height: 44px; width: 128px; active: true; enabled: root.connected; clicked => { root.power(3); } }
                 }
             }
 
@@ -987,7 +1015,7 @@ export component MainWindow inherits Window {
                 }
             }
 
-            if root.tab == 0 || root.tab == 2: Rectangle { vertical-stretch: 1; }
+            if root.tab == 2: Rectangle { vertical-stretch: 1; }
         }
         }
     }
