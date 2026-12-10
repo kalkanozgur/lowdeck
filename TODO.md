@@ -43,3 +43,23 @@
 ## Fikirler
 - Rafta (kullanıcı, 2026-11-15): Süreçler'de öncelik / EcoQoS / affinity
 - Tuş kilidi (Faz 5, ADR-0008): telefonda kilit düğmesi; biyometri/PIN ile PC kilidini açma + durum
+
+## Telefon ana ekranı (adb, PC oturumu)
+- [ ] Telefonun kendi ana ekranını adb ile toparla (2026-12-10 istendi). PC'de Claude Code oturumunu şu prompt'la başlat:
+
+```text
+Telefon USB ile bağlı, USB hata ayıklama açık. Telefonun kendi ana ekranını (launcher) adb ile toparlamak istiyorum; LowDeck uygulamasıyla ilgisi yok.
+
+1. Keşif (salt okuma):
+   - `adb devices -l`; birden fazla cihaz varsa hangisi olduğunu kartla sor, sonra hep `-s <seri>` kullan.
+   - Model/arayüz: `getprop ro.product.model`, `ro.product.manufacturer`, `ro.build.version.release`, varsa `ro.miui.ui.version.name` / `ro.build.version.oneui`.
+   - Varsayılan launcher: `cmd package resolve-activity --brief -c android.intent.category.HOME`.
+   - Kullanıcı uygulamaları: `pm list packages -3`; sistem uygulamaları ayrı listele.
+   - Ana ekranın her sayfasının ekran görüntüsü (`input keyevent KEYCODE_HOME`, `screencap -p`, sayfalar arası `input swipe`) + uygulama çekmecesi. Görüntüleri `adb pull` ile al ve kendin incele.
+2. Rapor: sayfa sayfa ne var (tablo), tekrarlayan/kullanılmayan ikonlar, dağınık widget'lar, boş sayfalar.
+3. Öneri: hedef düzen (sayfa 1 = günlük uygulamalar, dock, klasör adları), kaldırılabilecek kısayollar. Kararları tıklanabilir kartla sor; onay almadan hiçbir değişiklik yapma.
+4. Uygulama (onaydan sonra): mümkünse launcher ayarlarıyla (`settings`), değilse `input tap/swipe` ile ikon taşıma/klasörleme; her adımdan sonra ekran görüntüsüyle doğrula.
+   - Yasak: uygulama kaldırma (`pm uninstall`), devre dışı bırakma (`pm disable-user`), launcher verisini silme (`pm clear`), yeniden başlatma, root. Bunlar gerekiyorsa yalnız öner, kartla sor.
+   - Başlamadan önce mevcut düzenin ekran görüntülerini "önce" olarak sakla.
+5. Sonunda önce/sonra görüntüleri ve yapılanları tabloyla özetle.
+```
